@@ -9,17 +9,36 @@ import Footer from "./components/Footer";
 
 export default function Home() {
   return (
-    <div className="min-h-screen">
-      <NavBar />
-      <main>
-        <Hero />
-        <About />
-        <ImageGallery />
-        <Skills />
-        <Projects />       
-        <Contact />
-      </main>
-      <Footer />
+    <div className="relative min-h-screen bg-[#060d10] text-[#eef8f7] overflow-x-clip">
+      {/* Persistent Soft-Blur Ambient Liquid Atmosphere (60-30-10 refraction layer) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+      >
+        <div className="creative-grid absolute inset-0 opacity-70" />
+        <div className="ambient-orb absolute -top-32 -left-24 h-[460px] w-[460px] rounded-full bg-[#4af0dc]/[0.09] blur-[130px]" />
+        <div
+          className="ambient-orb absolute top-[34%] -right-32 h-[520px] w-[520px] rounded-full bg-[#1b7a85]/[0.16] blur-[150px]"
+          style={{ animationDelay: "-5s" }}
+        />
+        <div
+          className="ambient-orb absolute bottom-[-10%] left-[22%] h-[440px] w-[440px] rounded-full bg-[#4af0dc]/[0.07] blur-[140px]"
+          style={{ animationDelay: "-9s" }}
+        />
+      </div>
+
+      <div className="relative z-10">
+        <NavBar />
+        <main>
+          <Hero />
+          <About />
+          <ImageGallery />
+          <Skills />
+          <Projects />
+          <Contact />
+        </main>
+        <Footer />
+      </div>
     </div>
   );
 }

@@ -1,97 +1,220 @@
 @import "tailwindcss";
 
+/* =========================================================
+   60-30-10 UI/UX Color System — Anchored on #4af0dc
+   60% Dominant Base:   #060d10 (Deep Abyssal Slate-Teal)
+   30% Secondary Glass: #0e1f24 / rgba(14, 31, 36, 0.52) & #eef8f7 / #8ca8ad
+   10% Primary Accent:  #4af0dc (Aqua Mint) + #24b8a8 / #9af9ee
+   ========================================================= */
 :root {
-  --background: #171717;
-  --foreground: #171717;
+  --bg-canvas: #060d10;
+  --bg-elevated: #0b181d;
+
+  --surface-glass: rgba(13, 30, 36, 0.48);
+  --surface-glass-strong: rgba(12, 28, 34, 0.74);
+  --surface-glass-hover: rgba(18, 42, 50, 0.62);
+  --surface-border: rgba(238, 248, 247, 0.11);
+  --surface-border-strong: rgba(74, 240, 220, 0.34);
+
+  --text-primary: #eef8f7;
+  --text-secondary: #8eaab0;
+  --text-muted: #5b787e;
+
+  --accent: #4af0dc;
+  --accent-deep: #1eb5a4;
+  --accent-soft: #9df9ee;
+  --accent-ink: #041518;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--bg-canvas);
+  --color-foreground: var(--text-primary);
+  --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
+  --font-mono: var(--font-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  scroll-behavior: smooth;
 }
 
 body {
-  background-color: var(--background);
-  color: var(--foreground);
-  font-family: 'Poppins', sans-serif;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
   overflow-x: hidden;
+  min-height: 100vh;
 }
 
-/* Ensure html element also gets the correct background */
-html {
-  background-color: var(--background);
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  letter-spacing: -0.02em;
 }
 
-.gradient-text {
-  background: linear-gradient(90deg, #3b82f6, #ec4899);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+/* Subtle architectural grid background */
+.creative-grid {
+  background-image:
+    linear-gradient(to right, rgba(74, 240, 220, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(74, 240, 220, 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
 }
 
-.card-hover {
-  transition: all 0.3s ease;
+/* =========================================================
+   Liquid Glass & Soft Blur Surfaces
+   ========================================================= */
+.liquid-glass {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.075) 0%,
+    rgba(13, 31, 37, 0.52) 45%,
+    rgba(8, 20, 25, 0.62) 100%
+  );
+  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  border: 1px solid var(--surface-border);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 0 rgba(74, 240, 220, 0.06),
+    0 20px 50px -20px rgba(0, 0, 0, 0.72);
 }
 
-.card-hover:hover {
-  transform: translateY(-10px);
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+.liquid-glass-nav {
+  background: linear-gradient(
+    180deg,
+    rgba(22, 46, 54, 0.62) 0%,
+    rgba(10, 23, 28, 0.72) 100%
+  );
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid rgba(238, 248, 247, 0.14);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
+    inset 0 0 24px rgba(74, 240, 220, 0.04),
+    0 18px 40px -14px rgba(0, 0, 0, 0.75);
 }
 
-.nav-link {
-  position: relative;
+.liquid-glass-card {
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.065) 0%,
+    rgba(14, 32, 38, 0.46) 50%,
+    rgba(8, 19, 24, 0.6) 100%
+  );
+  backdrop-filter: blur(22px) saturate(155%);
+  -webkit-backdrop-filter: blur(22px) saturate(155%);
+  border: 1px solid rgba(238, 248, 247, 0.1);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.14),
+    0 18px 42px -18px rgba(0, 0, 0, 0.7);
+  transition:
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.35s ease,
+    box-shadow 0.4s ease,
+    background 0.35s ease;
 }
 
-.nav-link::after {
-  content: '';
-  position: absolute;
-  width: 0;
-  height: 2px;
-  bottom: -2px;
-  left: 0;
-  background: linear-gradient(90deg, #3b82f6, #ec4899);
-  transition: width 0.3s ease;
+.liquid-glass-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(74, 240, 220, 0.36);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.24),
+    inset 0 0 28px rgba(74, 240, 220, 0.06),
+    0 24px 54px -18px rgba(0, 0, 0, 0.8),
+    0 0 32px -12px rgba(74, 240, 220, 0.22);
 }
 
-.nav-link:hover::after {
-  width: 100%;
+.liquid-pill {
+  background: rgba(14, 33, 39, 0.56);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(238, 248, 247, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
 }
 
-.hero-pattern {
-  background-image: radial-gradient(circle at 25% 25%, rgba(59, 130, 246, 0.2) 0%, transparent 50%);
+/* Primary 10% Accent Action Button */
+.btn-accent {
+  background-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 10px 28px -8px rgba(74, 240, 220, 0.45);
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.25s ease,
+    box-shadow 0.25s ease;
 }
 
+.btn-accent:hover {
+  background-color: var(--accent-soft);
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 16px 34px -8px rgba(74, 240, 220, 0.6);
+}
+
+/* Secondary Liquid Glass Button */
+.btn-glass {
+  background: rgba(14, 32, 38, 0.48);
+  color: var(--text-primary);
+  border: 1px solid rgba(238, 248, 247, 0.16);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease,
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.btn-glass:hover {
+  background: rgba(74, 240, 220, 0.12);
+  border-color: rgba(74, 240, 220, 0.45);
+  color: var(--accent);
+  transform: translateY(-2px);
+}
+
+/* =========================================================
+   Skill Bars (Solid #4af0dc Accent + Soft Glow)
+   ========================================================= */
 .skill-bar {
-  height: 8px;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 4px;
+  height: 7px;
+  background: rgba(238, 248, 247, 0.08);
+  border: 1px solid rgba(238, 248, 247, 0.06);
+  border-radius: 9999px;
   overflow: hidden;
 }
 
 .skill-progress {
   height: 100%;
-  background: linear-gradient(90deg, #3b82f6, #ec4899);
-  border-radius: 4px;
-  transition: width 1s ease-in-out;
+  background-color: var(--accent);
+  border-radius: 9999px;
+  box-shadow: 0 0 14px rgba(74, 240, 220, 0.55);
+  transition: width 1s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* =========================================================
+   Ambient Motion & 3D Spline Viewer
+   ========================================================= */
 .floating {
-  animation: floating 6s ease-in-out infinite;
+  animation: floating 6.5s ease-in-out infinite;
 }
 
 @keyframes floating {
-  0% { transform: translateY(0px); }
-  50% { transform: translateY(-20px); }
-  100% { transform: translateY(0px); }
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-14px); }
+}
+
+@keyframes orb-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(24px, -18px, 0) scale(1.06); }
+}
+
+.ambient-orb {
+  animation: orb-drift 14s ease-in-out infinite;
 }
 
 .spline-wrapper {
@@ -121,8 +244,9 @@ spline-viewer {
   position: absolute;
   bottom: 20px;
   left: 25%;
-  background: #000000;
-  color: #ffffff;
+  background: #060d10;
+  color: #eef8f7;
+  border: 1px solid rgba(74, 240, 220, 0.25);
   padding: 6px 14px;
   border-radius: 12px;
   font-size: 15px;
@@ -131,4 +255,22 @@ spline-viewer {
   transition: all 0.3s ease;
   pointer-events: none;
   z-index: 10;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #060d10;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(74, 240, 220, 0.25);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(74, 240, 220, 0.45);
 }

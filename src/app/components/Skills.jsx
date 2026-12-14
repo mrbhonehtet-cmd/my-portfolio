@@ -2,7 +2,7 @@
 import { useEffect } from "react";
 
 const skillsLeft = [
-  { name: "HTML/CSS", percent: 95 },
+  { name: "HTML / CSS", percent: 95 },
   { name: "JavaScript", percent: 80 },
   { name: "React", percent: 45 },
   { name: "Node.js", percent: 30 },
@@ -13,6 +13,17 @@ const skillsRight = [
   { name: "Communication", percent: 60 },
   { name: "Problem Solving", percent: 95 },
   { name: "Teamwork", percent: 88 },
+];
+
+const tools = [
+  { name: "HTML5", icon: "fab fa-html5" },
+  { name: "CSS3", icon: "fab fa-css3-alt" },
+  { name: "JavaScript", icon: "fab fa-js" },
+  { name: "Python", icon: "fa-brands fa-python" },
+  { name: "Node.js", icon: "fab fa-node-js" },
+  { name: "Figma", icon: "fab fa-figma" },
+  { name: "React", icon: "fa-brands fa-react" },
+  { name: "Git", icon: "fab fa-git-alt" },
 ];
 
 export default function Skills() {
@@ -30,7 +41,7 @@ export default function Skills() {
           }
         });
       },
-      { threshold: 0.5 }
+      { threshold: 0.45 }
     );
 
     bars.forEach((bar) => observer.observe(bar));
@@ -38,60 +49,84 @@ export default function Skills() {
   }, []);
 
   return (
-    <section id="skills" className="py-20 px-4 sm:px-6 lg:px-8 bg-gray-800">
+    <section id="skills" className="relative py-24 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-white">
-            My <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">Skills</span>
-          </h2>
-          <div className="w-20 h-1 bg-gradient-to-r from-blue-500 to-pink-500 mx-auto"></div>
+        {/* Section Header */}
+        <div className="mb-14 flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-[0.22em] text-[#4af0dc] mb-3">
+              03 / Capabilities
+            </p>
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-[#eef8f7]">
+              Skills &amp; Craft<span className="text-[#4af0dc]">.</span>
+            </h2>
+          </div>
+          <p className="text-sm text-[#8eaab0] max-w-md">
+            A balanced foundation across visual design, frontend architecture,
+            and collaborative problem solving.
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-          {/* Left Column */}
-          <div>
-            <h3 className="text-2xl font-bold mb-8 text-white">Technical Skills</h3>
+        {/* Two Liquid Glass Capability Panels */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+          {/* Technical Skills */}
+          <div className="liquid-glass rounded-[2rem] p-7 sm:p-9">
+            <div className="flex items-center justify-between mb-8">
+              <h3 className="font-display text-2xl font-bold text-[#eef8f7]">
+                Technical Skills
+              </h3>
+              <span className="font-mono text-xs text-[#4af0dc] bg-[#4af0dc]/10 border border-[#4af0dc]/25 px-3 py-1 rounded-full">
+                Engineering
+              </span>
+            </div>
+
             <div className="space-y-6">
               {skillsLeft.map((s) => (
                 <div key={s.name}>
-                  <div className="flex justify-between mb-2">
-                    {/* CHANGED: Added gradient classes here */}
-                    <span className="font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">
-                      {s.name}
+                  <div className="flex justify-between items-baseline mb-2.5">
+                    <span className="font-medium text-[#eef8f7]">{s.name}</span>
+                    <span className="font-mono text-xs text-[#4af0dc]">
+                      {s.percent}%
                     </span>
-                    <span className="text-gray-300">{s.percent}%</span>
                   </div>
                   <div className="skill-bar">
-                    <div 
-                      className="skill-progress" 
-                      data-width={`${s.percent}%`} 
+                    <div
+                      className="skill-progress"
+                      data-width={`${s.percent}%`}
                       style={{ width: `${s.percent}%` }}
-                    ></div>
+                    />
                   </div>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Right Column */}
-          <div>
-            <h3 className="text-2xl font-bold mb-8 text-white">Professional Skills</h3>
+          {/* Professional Skills */}
+          <div className="liquid-glass rounded-[2rem] p-7 sm:p-9">
+            <div className="flex items-center justify-between mb-8">
+              <h3 className="font-display text-2xl font-bold text-[#eef8f7]">
+                Professional Skills
+              </h3>
+              <span className="font-mono text-xs text-[#4af0dc] bg-[#4af0dc]/10 border border-[#4af0dc]/25 px-3 py-1 rounded-full">
+                Product &amp; Craft
+              </span>
+            </div>
+
             <div className="space-y-6">
               {skillsRight.map((s) => (
                 <div key={s.name}>
-                  <div className="flex justify-between mb-2">
-                    {/* CHANGED: Added gradient classes here */}
-                    <span className="font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-500">
-                      {s.name}
+                  <div className="flex justify-between items-baseline mb-2.5">
+                    <span className="font-medium text-[#eef8f7]">{s.name}</span>
+                    <span className="font-mono text-xs text-[#4af0dc]">
+                      {s.percent}%
                     </span>
-                    <span className="text-gray-300">{s.percent}%</span>
                   </div>
                   <div className="skill-bar">
-                    <div 
-                      className="skill-progress" 
-                      data-width={`${s.percent}%`} 
+                    <div
+                      className="skill-progress"
+                      data-width={`${s.percent}%`}
                       style={{ width: `${s.percent}%` }}
-                    ></div>
+                    />
                   </div>
                 </div>
               ))}
@@ -99,41 +134,31 @@ export default function Skills() {
           </div>
         </div>
 
-        <div className="mt-16">
-          <h3 className="text-2xl font-bold mb-8 text-center text-white">Tools & Technologies</h3>
-          <div className="flex flex-wrap justify-center gap-6">
-            <div className="bg-gray-700 rounded-lg p-6 flex flex-col items-center w-24 hover:bg-gray-600 transition duration-300">
-              <i className="fab fa-html5 text-4xl text-orange-500 mb-2"></i>
-              <span className="text-sm text-gray-200">HTML5</span>
-            </div>
-            <div className="bg-gray-700 rounded-lg p-6 flex flex-col items-center w-24 hover:bg-gray-600 transition duration-300">
-              <i className="fab fa-css3-alt text-4xl text-blue-500 mb-2"></i>
-              <span className="text-sm text-gray-200">CSS3</span>
-            </div>
-            <div className="bg-gray-700 rounded-lg p-6 flex flex-col items-center w-24 hover:bg-gray-600 transition duration-300">
-              <i className="fab fa-js text-4xl text-yellow-400 mb-2"></i>
-              <span className="text-sm text-gray-200">JavaScript</span>
-            </div>
-            <div className="bg-gray-700 rounded-lg p-6 flex flex-col items-center w-24 hover:bg-gray-600 transition duration-300">
-              <i className="fa-brands fa-python text-4xl text-blue-400 mb-2"></i>
-              <span className="text-sm text-gray-200">Python</span>
-            </div>
-            <div className="bg-gray-700 rounded-lg p-6 flex flex-col items-center w-24 hover:bg-gray-600 transition duration-300">
-              <i className="fab fa-node-js text-4xl text-green-600 mb-2"></i>
-              <span className="text-sm text-gray-200">Node.js</span>
-            </div>
-            <div className="bg-gray-700 rounded-lg p-6 flex flex-col items-center w-24 hover:bg-gray-600 transition duration-300">
-              <i className="fab fa-figma text-4xl text-purple-500 mb-2"></i>
-              <span className="text-sm text-gray-200">Figma</span>
-            </div>
-            <div className="bg-gray-700 rounded-lg p-6 flex flex-col items-center w-24 hover:bg-gray-600 transition duration-300">
-              <i className="fa-brands fa-react text-4xl text-blue-500 mb-2"></i>
-              <span className="text-sm text-gray-200">React</span>
-            </div>
-            <div className="bg-gray-700 rounded-lg p-6 flex flex-col items-center w-24 hover:bg-gray-600 transition duration-300">
-              <i className="fab fa-git-alt text-4xl text-orange-600 mb-2"></i>
-              <span className="text-sm text-gray-200">Git</span>
-            </div>
+        {/* Tools & Technologies Liquid Glass Dock */}
+        <div className="mt-10 liquid-glass rounded-[2rem] p-7 sm:p-9">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-7">
+            <h3 className="font-display text-xl font-bold text-[#eef8f7]">
+              Tools &amp; Technologies
+            </h3>
+            <span className="font-mono text-xs uppercase tracking-widest text-[#5b787e]">
+              Daily Stack
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3.5">
+            {tools.map((tool) => (
+              <div
+                key={tool.name}
+                className="group liquid-glass-card rounded-2xl py-5 px-3 flex flex-col items-center justify-center gap-2.5 text-center"
+              >
+                <i
+                  className={`${tool.icon} text-3xl text-[#8eaab0] transition-colors duration-300 group-hover:text-[#4af0dc]`}
+                />
+                <span className="text-xs font-medium text-[#eef8f7]/90">
+                  {tool.name}
+                </span>
+              </div>
+            ))}
           </div>
         </div>
       </div>
