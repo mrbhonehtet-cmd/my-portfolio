@@ -72,14 +72,15 @@ export default function Hero() {
 
             {/* Role Line */}
             <h2 className="font-display text-xl sm:text-2xl lg:text-3xl font-medium text-[#8eaab0]">
-              Creative <span className="text-[#4af0dc]">Developer</span> &amp;{" "}
-              <span className="text-[#eef8f7]">UI/UX Designer</span>
+              Creative <span className="text-[#4af0dc]">Developer</span>
+              {/* &amp;{" "}
+              <span className="text-[#eef8f7]">UI/UX Designer</span> */}
             </h2>
 
             <p className="text-base sm:text-lg leading-relaxed text-[#8eaab0] max-w-xl">
-              I craft digital experiences that are thoughtful, tactile, and
-              human-centered. Blending clean frontend engineering with
-              expressive interface design to build products that stand out.
+              Building thoughtful, high-performance products across web, mobile, and
+              CMS platforms—where clean full-stack engineering meets expressive
+              interface design.
             </p>
 
             {/* Primary & Liquid Glass Actions */}
@@ -115,7 +116,7 @@ export default function Hero() {
                   Core Focus
                 </p>
                 <p className="text-sm font-medium text-[#eef8f7] mt-0.5">
-                  Frontend &amp; UI/UX
+                  Frontend &amp; Backend Development
                 </p>
               </div>
               <div>
@@ -137,9 +138,8 @@ export default function Hero() {
               onPointerUp={handlePointerEnd}
               onPointerCancel={handlePointerEnd}
               onLostPointerCapture={handlePointerEnd}
-              className={`relative w-full h-[320px] sm:h-[380px] lg:h-[460px] flex items-end justify-center select-none ${
-                dragging ? "cursor-grabbing" : "cursor-grab"
-              }`}
+              className={`relative w-full h-[320px] sm:h-[380px] lg:h-[460px] flex items-end justify-center select-none ${dragging ? "cursor-grabbing" : "cursor-grab"
+                }`}
               style={{ touchAction: dragging ? "none" : "pan-y" }}
             >
               <div className="pointer-events-none mb-2 liquid-pill inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium text-[#eef8f7]/90">

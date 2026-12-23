@@ -36,9 +36,10 @@ export default function Home() {
         <main>
           <Hero />
           <About />
+          <Projects />
           <ImageGallery />
           <Skills />
-          <Projects />
+
           <Contact />
         </main>
         <Footer />

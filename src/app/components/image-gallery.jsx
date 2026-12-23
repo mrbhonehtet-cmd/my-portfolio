@@ -4,20 +4,28 @@ import { useEffect, useState } from "react";
 
 const images = [
   {
+    src: "/assets/Lanyard/Tam79-stuff.jpg",
+    alt: "TAM79 Employee Card",
+    tag: "CERT 01",
+  },
+
+  {
+    src: "/assets/Lanyard/shwebank1.jpg",
+    alt: "Shwe Bank Certificate",
+    tag: "CERT 02",
+  },
+  {
     src: "/assets/Lanyard/my cv gusto iot certi.jpg",
     alt: "Gusto IoT Certificate",
-    tag: "CERT 01",
+    tag: "CERT 03",
   },
   {
     src: "/assets/Lanyard/my cv certi.jpg",
     alt: "တက္ကသိုလ်ဝင်စာမေးပွဲအောင်လက်မှတ်",
-    tag: "CERT 02",
+    tag: "CERT 04",
   },
-  {
-    src: "/assets/Lanyard/shwebank1.jpg",
-    alt: "Shwe Bank Certificate",
-    tag: "CERT 03",
-  },
+
+
 ];
 
 export default function ImageGallery() {
