@@ -6,6 +6,7 @@ import Projects from "./components/Projects";
 import ImageGallery from "./components/image-gallery";
 import Contact from "./components/Contact";
 import Footer from "./components/Footer";
+import Scroll3DBackground from "./components/Scroll3DBackground";
 
 export default function Home() {
   return (
@@ -26,6 +27,9 @@ export default function Home() {
           style={{ animationDelay: "-9s" }}
         />
       </div>
+
+      {/* Persistent Scroll-Interactive 3D Sculpture (Hero -> Scaled Background) */}
+      <Scroll3DBackground />
 
       <div className="relative z-10">
         <NavBar />

@@ -66,11 +66,6 @@ export default function RootLayout({ children }) {
           rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
         />
-        {/* Spline Web Component */}
-        <script
-          type="module"
-          src="https://unpkg.com/@splinetool/viewer@1.10.51/build/spline-viewer.js"
-        />
       </head>
       <body
         className={`${spaceGrotesk.variable} ${plusJakarta.variable} ${geistMono.variable} antialiased selection:bg-[#4af0dc]/25 selection:text-[#eef8f7]`}

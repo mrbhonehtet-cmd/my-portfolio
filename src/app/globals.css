@@ -217,46 +217,6 @@ h1, h2, h3, h4, .font-display {
   animation: orb-drift 14s ease-in-out infinite;
 }
 
-.spline-wrapper {
-  height: 175%;
-  width: 125%;
-  max-width: 380px;
-  aspect-ratio: 1 / 1;
-  margin: 0 auto;
-  overflow: hidden;
-  opacity: 0;
-  transform: translateY(50px);
-  transition: opacity 1s ease, transform 1s ease;
-  align-items: center;
-}
-
-.spline-wrapper.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-spline-viewer {
-  width: 100%;
-  height: 100%;
-}
-
-.hover-text {
-  position: absolute;
-  bottom: 20px;
-  left: 25%;
-  background: #060d10;
-  color: #eef8f7;
-  border: 1px solid rgba(74, 240, 220, 0.25);
-  padding: 6px 14px;
-  border-radius: 12px;
-  font-size: 15px;
-  font-weight: 500;
-  width: 70%;
-  transition: all 0.3s ease;
-  pointer-events: none;
-  z-index: 10;
-}
-
 /* Scrollbar styling */
 ::-webkit-scrollbar {
   width: 8px;

@@ -1,27 +1,32 @@
 /* eslint-disable react/no-unknown-property */
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Canvas, extend, useFrame } from '@react-three/fiber';
 import { useGLTF, useTexture, Environment, Lightformer } from '@react-three/drei';
 import { BallCollider, CuboidCollider, Physics, RigidBody, useRopeJoint, useSphericalJoint } from '@react-three/rapier';
 import { MeshLineGeometry, MeshLineMaterial } from 'meshline';
-
-// Use direct paths for assets in the public folder
 import * as THREE from 'three';
 
 extend({ MeshLineGeometry, MeshLineMaterial });
 
 export default function Lanyard({ position = [0, 0, 30], gravity = [0, -40, 0], fov = 20, transparent = true }) {
+  const [isDragging, setIsDragging] = useState(false);
+
   return (
-    <div className="relative w-full h-full flex justify-center items-center transform scale-100 origin-center">
+    <div
+      className="relative w-full h-full flex justify-center items-center transform scale-100 origin-center select-none"
+      style={{ touchAction: isDragging ? 'none' : 'pan-y' }}
+    >
       <Canvas
+        dpr={[1, 1.5]}
         camera={{ position: position, fov: fov }}
-        gl={{ alpha: transparent }}
+        gl={{ alpha: transparent, powerPreference: 'high-performance' }}
+        style={{ touchAction: isDragging ? 'none' : 'pan-y' }}
         onCreated={({ gl }) => gl.setClearColor(new THREE.Color(0x000000), transparent ? 0 : 1)}
       >
         <ambientLight intensity={Math.PI} />
         <Physics gravity={gravity} timeStep={1 / 60}>
-          <Band />
+          <Band onDragStateChange={setIsDragging} />
         </Physics>
         <Environment blur={0.75}>
           <Lightformer
@@ -58,7 +63,7 @@ export default function Lanyard({ position = [0, 0, 30], gravity = [0, -40, 0], 
   );
 }
 
-function Band({ maxSpeed = 50, minSpeed = 0 }) {
+function Band({ maxSpeed = 50, minSpeed = 0, onDragStateChange }) {
   const band = useRef(),
     fixed = useRef(),
     j1 = useRef(),
@@ -70,12 +75,10 @@ function Band({ maxSpeed = 50, minSpeed = 0 }) {
     rot = new THREE.Vector3(),
     dir = new THREE.Vector3();
   const segmentProps = { type: 'dynamic', canSleep: true, colliders: false, angularDamping: 4, linearDamping: 4 };
-  
-  // Use useGLTF with a direct path to the GLB file
+
   const { nodes, materials } = useGLTF('/assets/Lanyard/card.glb');
-  // Use useTexture with a direct path to the PNG file
   const texture = useTexture('/assets/Lanyard/lanyard.png');
-  
+
   const [curve] = useState(
     () =>
       new THREE.CatmullRomCurve3([new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()])
@@ -83,6 +86,33 @@ function Band({ maxSpeed = 50, minSpeed = 0 }) {
   const [dragged, drag] = useState(false);
   const [hovered, hover] = useState(false);
   const [isSmall, setIsSmall] = useState(() => typeof window !== 'undefined' && window.innerWidth < 1024);
+
+  const releaseDrag = useCallback(() => {
+    drag(false);
+    [card, j1, j2, j3, fixed].forEach(ref => ref.current?.wakeUp());
+  }, []);
+
+  useEffect(() => {
+    onDragStateChange?.(Boolean(dragged));
+  }, [dragged, onDragStateChange]);
+
+  // Global release safety net so mobile touch/scroll cancel NEVER leaves the card stuck
+  useEffect(() => {
+    if (!dragged) return;
+    const handleGlobalRelease = () => releaseDrag();
+    window.addEventListener('pointerup', handleGlobalRelease, { passive: true });
+    window.addEventListener('pointercancel', handleGlobalRelease, { passive: true });
+    window.addEventListener('touchend', handleGlobalRelease, { passive: true });
+    window.addEventListener('touchcancel', handleGlobalRelease, { passive: true });
+    window.addEventListener('blur', handleGlobalRelease);
+    return () => {
+      window.removeEventListener('pointerup', handleGlobalRelease);
+      window.removeEventListener('pointercancel', handleGlobalRelease);
+      window.removeEventListener('touchend', handleGlobalRelease);
+      window.removeEventListener('touchcancel', handleGlobalRelease);
+      window.removeEventListener('blur', handleGlobalRelease);
+    };
+  }, [dragged, releaseDrag]);
 
   useRopeJoint(fixed, j1, [[0, 0, 0], [0, 0, 0], 1]);
   useRopeJoint(j1, j2, [[0, 0, 0], [0, 0, 0], 1]);
@@ -103,19 +133,21 @@ function Band({ maxSpeed = 50, minSpeed = 0 }) {
     const handleResize = () => {
       setIsSmall(window.innerWidth < 1024);
     };
-
     window.addEventListener('resize', handleResize);
-
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  useFrame((state, delta) => {
+  useFrame((state, rawDelta) => {
+    const delta = Math.min(rawDelta, 0.05);
     if (dragged) {
       vec.set(state.pointer.x, state.pointer.y, 0.5).unproject(state.camera);
       dir.copy(vec).sub(state.camera.position).normalize();
       vec.add(dir.multiplyScalar(state.camera.position.length()));
       [card, j1, j2, j3, fixed].forEach(ref => ref.current?.wakeUp());
-      card.current?.setNextKinematicTranslation({ x: vec.x - dragged.x, y: vec.y - dragged.y, z: vec.z - dragged.z });
+      const nextX = THREE.MathUtils.clamp(vec.x - dragged.x, -4.5, 4.5);
+      const nextY = THREE.MathUtils.clamp(vec.y - dragged.y, -4.5, 4.5);
+      const nextZ = THREE.MathUtils.clamp(vec.z - dragged.z, -2.5, 2.5);
+      card.current?.setNextKinematicTranslation({ x: nextX, y: nextY, z: nextZ });
     }
     if (fixed.current) {
       [j1, j2].forEach(ref => {
@@ -140,6 +172,26 @@ function Band({ maxSpeed = 50, minSpeed = 0 }) {
   curve.curveType = 'chordal';
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
 
+  const handlePointerDown = e => {
+    e.stopPropagation();
+    try {
+      e.target.setPointerCapture?.(e.pointerId);
+    } catch {
+      // Ignore pointer capture errors on unsupported mobile browsers
+    }
+    drag(new THREE.Vector3().copy(e.point).sub(vec.copy(card.current.translation())));
+  };
+
+  const handlePointerUp = e => {
+    e.stopPropagation();
+    try {
+      e.target.releasePointerCapture?.(e.pointerId);
+    } catch {
+      // Ignore if capture was already released
+    }
+    releaseDrag();
+  };
+
   return (
     <>
       <group position={[0, 4, 0]}>
@@ -160,11 +212,10 @@ function Band({ maxSpeed = 50, minSpeed = 0 }) {
             position={[0, -1.2, -0.05]}
             onPointerOver={() => hover(true)}
             onPointerOut={() => hover(false)}
-            onPointerUp={e => (e.target.releasePointerCapture(e.pointerId), drag(false))}
-            onPointerDown={e => (
-              e.target.setPointerCapture(e.pointerId),
-              drag(new THREE.Vector3().copy(e.point).sub(vec.copy(card.current.translation())))
-            )}
+            onPointerDown={handlePointerDown}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerUp}
+            onLostPointerCapture={releaseDrag}
           >
             <mesh geometry={nodes.card.geometry}>
               <meshPhysicalMaterial

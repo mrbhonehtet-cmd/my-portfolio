@@ -1,15 +1,41 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useRef, useState } from "react";
+import { hero3DDrag } from "./Hero3DModel";
 
 export default function Hero() {
-  const splineRef = useRef(null);
+  const [dragging, setDragging] = useState(false);
+  const pointerState = useRef({ active: false, x: 0, y: 0 });
 
-  useEffect(() => {
-    const el = splineRef.current;
-    if (!el) return;
-    const t = setTimeout(() => el.classList.add("visible"), 260);
-    return () => clearTimeout(t);
-  }, []);
+  const handlePointerDown = (e) => {
+    pointerState.current = { active: true, x: e.clientX, y: e.clientY };
+    setDragging(true);
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore if capture is unavailable
+    }
+  };
+
+  const handlePointerMove = (e) => {
+    if (!pointerState.current.active) return;
+    const dx = e.clientX - pointerState.current.x;
+    const dy = e.clientY - pointerState.current.y;
+    pointerState.current.x = e.clientX;
+    pointerState.current.y = e.clientY;
+    hero3DDrag.vy = dx * 0.008;
+    hero3DDrag.vx = dy * 0.008;
+  };
+
+  const handlePointerEnd = (e) => {
+    if (!pointerState.current.active) return;
+    pointerState.current.active = false;
+    setDragging(false);
+    try {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    } catch {
+      // Ignore if already released
+    }
+  };
 
   return (
     <section
@@ -103,22 +129,22 @@ export default function Hero() {
             </div>
           </div>
 
-          {/* Right Free-Floating 3D Spline Model (original open style) */}
+          {/* Right Interactive Drag Zone Over the Fixed Scroll-Driven 3D Sculpture */}
           <div className="lg:col-span-5 flex justify-center">
-            <div className="relative w-64 h-64 md:w-80 md:h-80">
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 bg-[#4af0dc] rounded-full opacity-20 blur-3xl"
-              />
-              <div ref={splineRef} className="relative floating spline-wrapper">
-                <spline-viewer url="https://prod.spline.design/4VuYuxbQasoOeZOh/scene.splinecode" />
-                <div className="hover-text">
-                  Try to Move The 3D Model?{" "}
-                  <i
-                    className="fa-solid fa-hand"
-                    style={{ color: "#4af0dc" }}
-                  />
-                </div>
+            <div
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={handlePointerEnd}
+              onPointerCancel={handlePointerEnd}
+              onLostPointerCapture={handlePointerEnd}
+              className={`relative w-full h-[320px] sm:h-[380px] lg:h-[460px] flex items-end justify-center select-none ${
+                dragging ? "cursor-grabbing" : "cursor-grab"
+              }`}
+              style={{ touchAction: dragging ? "none" : "pan-y" }}
+            >
+              <div className="pointer-events-none mb-2 liquid-pill inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium text-[#eef8f7]/90">
+                <i className="fa-solid fa-hand text-[#4af0dc]" />
+                <span>Drag to spin &middot; Scroll to expand</span>
               </div>
             </div>
           </div>
