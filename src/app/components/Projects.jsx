@@ -349,7 +349,7 @@ export default function Projects() {
                   return (
                     <Card
                       key={project.id ?? project.displayIndex}
-                      className="p-3 backdrop-blur-2xl"
+                      className="p-3"
                     >
                       <div className="flex h-full flex-col">
                         {/* Image Stage */}
@@ -417,18 +417,9 @@ export default function Projects() {
               </CardSwap>
             </div>
 
-            {/* Compact Scalable Controls Row */}
-            <div className="mt-6 flex items-center justify-center gap-3 sm:gap-4">
-              <button
-                type="button"
-                aria-label="Previous project"
-                onClick={() => swapRef.current?.prev()}
-                className="btn-glass flex h-10 w-10 flex-none items-center justify-center rounded-full cursor-pointer"
-              >
-                <i className="fas fa-chevron-left text-xs" />
-              </button>
-
-              <div className="liquid-pill inline-flex flex-wrap items-center justify-center gap-2 rounded-full px-4 py-2 max-w-[70vw]">
+            {/* Minimal Dot Indicator & Counter (no arrow buttons on mobile or laptop) */}
+            <div className="mt-6 flex flex-col items-center">
+              <div className="liquid-pill inline-flex flex-wrap items-center justify-center gap-2 rounded-full px-4 py-2 max-w-[85vw]">
                 {labProjects.length <= 8 &&
                   labProjects.map((project, idx) => {
                     const isActive = idx === safeActiveIndex;
@@ -450,15 +441,6 @@ export default function Projects() {
                   {padIndex(safeActiveIndex + 1)}/{padIndex(labProjects.length)}
                 </span>
               </div>
-
-              <button
-                type="button"
-                aria-label="Next project"
-                onClick={() => swapRef.current?.next()}
-                className="btn-glass flex h-10 w-10 flex-none items-center justify-center rounded-full cursor-pointer"
-              >
-                <i className="fas fa-chevron-right text-xs" />
-              </button>
             </div>
           </div>
         )}

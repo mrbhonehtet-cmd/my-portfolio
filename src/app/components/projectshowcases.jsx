@@ -17,10 +17,10 @@ const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : us
 
 const THEMES = {
     dark: {
-        '--swap-tile': 'linear-gradient(155deg, rgba(22, 48, 56, 0.88) 0%, rgba(8, 20, 25, 0.94) 100%)',
-        '--swap-tile-edge': 'rgba(74, 240, 220, 0.18)',
+        '--swap-tile': 'linear-gradient(155deg, #102830 0%, #071419 100%)',
+        '--swap-tile-edge': 'rgba(74, 240, 220, 0.22)',
         '--swap-tile-highlight': 'rgba(238, 248, 247, 0.16)',
-        '--swap-shadow': '0 30px 60px -24px rgba(0, 0, 0, 0.85), 0 10px 28px -12px rgba(74, 240, 220, 0.14)',
+        '--swap-shadow': '0 22px 44px -18px rgba(0, 0, 0, 0.88), 0 8px 20px -10px rgba(74, 240, 220, 0.16)',
         '--swap-media-edge': 'rgba(238, 248, 247, 0.1)',
         '--swap-ink': '#eef8f7',
         '--swap-badge': 'rgba(74, 240, 220, 0.12)',
@@ -83,11 +83,10 @@ const SLOT_STYLE = {
     margin: 'calc(var(--swap-h) / -2) 0 0 calc(var(--swap-w) / -2)',
     borderRadius: 'var(--swap-radius)',
     boxShadow: 'var(--swap-shadow)',
-    WebkitBackfaceVisibility: 'hidden',
-    backfaceVisibility: 'hidden'
+    willChange: 'transform, opacity'
 };
 const SLOT_CLASS =
-    'pointer-events-auto absolute isolate touch-pan-y overflow-hidden select-none group-focus-visible/swap:data-front:outline-2 group-focus-visible/swap:data-front:outline-offset-[3px] group-focus-visible/swap:data-front:outline-solid group-focus-visible/swap:data-front:[outline-color:var(--swap-ink)]';
+    'pointer-events-auto absolute isolate overflow-hidden select-none outline-none data-front:touch-none';
 const TILE_RIM = 'inset 0 0 0 1px var(--swap-tile-edge), inset 0 1px 0 var(--swap-tile-highlight)';
 const MEDIA_RIM = 'inset 0 0 0 1px var(--swap-media-edge)';
 
@@ -371,6 +370,7 @@ const CardSwap = forwardRef(
                     shade.style.opacity = (s.dim * 0.62 * depthT).toFixed(3);
                 }
                 el.style.cursor = card.phase === 'drag' ? 'grabbing' : card.pos > 0 ? 'pointer' : s.draggable ? 'grab' : '';
+                el.style.touchAction = card.pos === 0 && s.draggable ? 'none' : 'pan-y';
                 if (card.pos === 0) el.setAttribute('data-front', '');
                 else el.removeAttribute('data-front');
             };
@@ -594,8 +594,9 @@ const CardSwap = forwardRef(
                     }
                     wake();
                 }
+
                 const drag = state.drag;
-                if (!drag || drag.id !== event.pointerId) return;
+                if (!drag || drag.kind !== 'pointer' || drag.id !== event.pointerId) return;
                 const dx = (event.clientX - drag.startX) / state.scale;
                 const dy = (event.clientY - drag.startY) / state.scale;
                 if (!drag.active) {
@@ -608,21 +609,21 @@ const CardSwap = forwardRef(
                     try {
                         root.setPointerCapture?.(event.pointerId);
                     } catch {
-                        // Ignore pointer capture errors on mobile browsers
+                        // Ignore capture errors
                     }
                     root.style.cursor = 'grabbing';
                 }
                 const card = deck[drag.index];
                 const base = slot(0, s);
                 card.x = base.x + dx;
-                card.y = base.y + dy;
+                card.y = base.y + (event.pointerType === 'touch' ? dy * 0.4 : dy);
                 card.z = base.z;
-                card.r = clamp(dx * 0.035, -9, 9);
+                card.r = clamp(dx * 0.045, -12, 12);
                 card.p = 0;
                 const time = performance.now();
                 drag.samples.push({ x: card.x, y: card.y, t: time });
                 while (drag.samples.length > 2 && time - drag.samples[0].t > 90) drag.samples.shift();
-                const progress = clamp(Math.hypot(dx, dy) / (Math.min(s.width, s.height) * 0.3), 0, 1);
+                const progress = clamp(Math.abs(dx) / (s.width * 0.22), 0, 1);
                 const next = deck[state.order[1]];
                 if (next && next.phase === 'rest') next.nudge = -0.22 * progress;
                 wake();
@@ -641,15 +642,15 @@ const CardSwap = forwardRef(
 
             const onDown = event => {
                 const s = settingsRef.current;
+                if (state.drag) return;
                 state.dragged = false;
-                if (!s.draggable || event.button > 0 || count < 2) return;
-                const target = event.target.closest?.('[data-swap-index]');
-                if (!target || !root.contains(target)) return;
-                const index = Number(target.getAttribute('data-swap-index'));
-                if (index !== state.order[0] || deck[index].phase !== 'rest') return;
+                if (!s.draggable || (event.pointerType === 'mouse' && event.button > 0) || count < 2) return;
+                if (event.target.closest?.('a, button')) return;
+                const frontIndex = state.order[0];
                 state.drag = {
+                    kind: 'pointer',
                     id: event.pointerId,
-                    index,
+                    index: frontIndex,
                     startX: event.clientX,
                     startY: event.clientY,
                     active: false,
@@ -660,7 +661,7 @@ const CardSwap = forwardRef(
 
             const onUp = event => {
                 const drag = state.drag;
-                if (!drag || drag.id !== event.pointerId) return;
+                if (!drag || drag.kind !== 'pointer' || drag.id !== event.pointerId) return;
                 state.drag = null;
                 root.style.cursor = '';
                 if (!drag.active) {
@@ -683,18 +684,18 @@ const CardSwap = forwardRef(
                         ? { x: (lastSample.x - first.x) / span, y: (lastSample.y - first.y) / span }
                         : { x: 0, y: 0 };
                 const offset = { x: card.x - base.x, y: card.y - base.y };
-                const distance = Math.hypot(offset.x, offset.y);
-                const fling = Math.hypot(velocity.x, velocity.y);
                 const next = deck[state.order[1]];
                 if (next) next.nudge = 0;
-                if (event.type !== 'pointercancel' && (distance > Math.min(s.width, s.height) * 0.3 || fling > 700)) {
-                    const aim = { x: offset.x + velocity.x * 0.12, y: offset.y + velocity.y * 0.12 };
-                    const length = Math.hypot(aim.x, aim.y) || 1;
+
+                const swipedEnough =
+                    Math.abs(offset.x) > 30 || Math.abs(offset.y) > 48 || Math.abs(velocity.x) > 200;
+                if (swipedEnough) {
+                    const dirX = offset.x !== 0 ? Math.sign(offset.x) : 1;
                     card.phase = 'rest';
                     shift(1, {
-                        dir: { x: aim.x / length, y: aim.y / length },
-                        tilt: card.r,
-                        velocity
+                        dir: { x: dirX, y: 0.12 },
+                        tilt: clamp(dirX * 10, -12, 12),
+                        velocity: { x: dirX * Math.max(600, Math.abs(velocity.x)), y: velocity.y }
                     });
                 } else {
                     card.phase = 'rest';
@@ -817,7 +818,8 @@ const CardSwap = forwardRef(
             '--swap-stage-w': `${bounds.width}px`,
             '--swap-stage-h': `${bounds.height}px`,
             '--swap-ratio': `${bounds.width} / ${bounds.height}`,
-            '--swap-radius': `${Math.max(0, cardRadius)}px`
+            '--swap-radius': `${Math.max(0, cardRadius)}px`,
+            touchAction: draggable ? 'none' : 'pan-y'
         };
 
         return (
